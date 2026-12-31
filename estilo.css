@@ -1,0 +1,36 @@
+p.caption, .leyenda {
+  color: #777;
+  margin-top: 10px;
+}
+p code {
+  white-space: inherit;
+}
+pre {
+  word-break: normal;
+  word-wrap: normal;
+}
+pre code {
+  white-space: inherit;
+}
+
+/* números de capítulos y secciones */
+.page-inner .num { margin-right: 1em; }
+.book-summary .num { font-weight: bold; }
+.book-summary .cap { display: none !important; }
+.book-summary ul.summary > li:first-child > a { color: inherit !important; }
+
+/* el pie de cada figura va en .leyenda, así que el automático se oculta */
+.figure > p.caption, .page-inner .figcaption { display: none; }
+.leyenda { margin-bottom: 1.275em; }
+.leyenda p { margin: 0; }
+
+/* código QR de cada capítulo */
+.qr { display: flex; gap: 1em; align-items: center; margin: 1.275em 0; }
+.qr p, .qr .figure { margin: 0; }
+.qr img { max-width: none; }
+
+/* ecuaciones más anchas que la pantalla */
+span.math.display { display: block; overflow-x: auto; overflow-y: hidden; }
+@media (max-width: 767px) {
+  span.math.inline { display: inline-block; max-width: 100%; vertical-align: middle; overflow-x: auto; overflow-y: hidden; }
+}
