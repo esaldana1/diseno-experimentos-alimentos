@@ -18,7 +18,7 @@ var LibroPuerta = (function () {
     var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(SAL), iterations: VUELTAS }, m, 256);
     return btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
   }
-  async function leer(nombre) {
+  async function abrirArchivo(nombre) {
     var r = await fetch('p/' + nombre + '.bin');
     if (!r.ok) throw new Error('red');
     var d = new Uint8Array(await r.arrayBuffer());
@@ -26,7 +26,30 @@ var LibroPuerta = (function () {
     var z;
     try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)); }
     catch (e) { throw new Error('clave'); }
-    return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip')));
+  }
+  async function leer(nombre) { return (await abrirArchivo(nombre)).text(); }
+  // Descarga el PDF: lo descifra en el navegador y lo guarda con su nombre.
+  var bajando = false;
+  async function bajar(archivo) {
+    if (bajando) return;
+    bajando = true;
+    var a = document.createElement('div');
+    a.setAttribute('role', 'status');
+    a.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:99;padding:12px 18px;border-radius:6px;background:#0d1f3c;color:#fff;font:15px/1.4 Arial,sans-serif';
+    a.textContent = 'Preparando el PDF (32 MB)…';
+    document.body.appendChild(a);
+    try {
+      var datos = await (await abrirArchivo(archivo.replace(/\.pdf$/, ''))).arrayBuffer();
+      var e = document.createElement('a');
+      e.href = URL.createObjectURL(new Blob([datos], { type: 'application/pdf' }));
+      e.download = archivo;
+      document.body.appendChild(e); e.click(); e.remove();
+      setTimeout(function () { URL.revokeObjectURL(e.href); }, 60000);
+      a.textContent = 'PDF descargado.';
+    } catch (x) { a.textContent = 'No se pudo descargar el PDF. Intente de nuevo.'; }
+    bajando = false;
+    setTimeout(function () { a.remove(); }, 4000);
   }
   async function abrir() {
     var nombre = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
@@ -64,5 +87,5 @@ var LibroPuerta = (function () {
     if (guardada()) abrir().catch(function (e) { if (e.message === 'clave') olvidar(); pedir(e.message === 'clave' ? '' : 'No se pudo cargar la página.'); });
     else pedir();
   }
-  return { leer: leer, ancla: ancla };
+  return { leer: leer, bajar: bajar, ancla: ancla };
 })();

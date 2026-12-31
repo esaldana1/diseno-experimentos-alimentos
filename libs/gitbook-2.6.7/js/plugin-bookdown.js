@@ -57,7 +57,7 @@ gitbook.require(["gitbook", "lodash", "jQuery"], function(gitbook, _, $) {
         position: 'left',
         onClick: function(e) {
           e.preventDefault();
-          window.open(down[0][0]);
+          LibroPuerta.bajar(down[0][0]);
         }
       });
     } else {
